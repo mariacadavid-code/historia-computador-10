@@ -158,7 +158,19 @@ main { max-width:1120px; margin:0 auto; padding:34px 16px 80px; }
 .lightbox p { color:#eef2f6; max-width:70ch; text-align:center; font-size:.9rem; margin:0; }
 .lightbox .btn { position:absolute; top:16px; right:16px; }
 
-/* ---------- Video ---------- */
+/* ---------- Observa y responde ---------- */
+.obs { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:18px; align-items:start; }
+.obs .photo button.zoom { aspect-ratio:4/3; }
+.obs-q { padding:18px; }
+.obs-q .q { margin:0; }
+@media (max-width:760px) { .obs { grid-template-columns:1fr; } }
+.obs-done { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+.obs-mini { background:var(--surface); border:1px solid var(--line); border-radius:var(--r-sm); overflow:hidden; }
+.obs-mini img { width:100%; aspect-ratio:4/3; object-fit:cover; }
+.obs-mini p { padding:10px 12px 12px; font-size:.8rem; margin:0; color:var(--ok); }
+.obs-mini p b { color:var(--ink); }
+
+/* ---------- Video (ya no se usa: el colegio bloquea YouTube) ---------- */
 .player-wrap { position:relative; aspect-ratio:16/9; background:#0b1118; border-radius:var(--r-sm); overflow:hidden; }
 .player-wrap iframe, .player-wrap > div:first-child { position:absolute; inset:0; width:100%; height:100%; border:0; }
 .overlay { position:absolute; inset:0; z-index:5; background:rgba(17,25,35,.78); display:flex; align-items:center; justify-content:center; padding:14px; overflow:auto; }

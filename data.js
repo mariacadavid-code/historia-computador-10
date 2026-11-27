@@ -1,6 +1,7 @@
 /* Contenido del micrositio "Historia del computador" · Grado 10° · SER School.
    Cada estación: momentos de clase (Activación, Construcción, Consolidación), texto corto,
-   fotos de Wikimedia Commons, un video con preguntas y 3 preguntas de repaso.
+   fotos de Wikimedia Commons, "Observa y responde" (3 preguntas sobre las fotos) y 3 preguntas de repaso.
+   En "observa", foto es el índice (desde 0) de la foto de la estación que acompaña la pregunta.
    "ok" en una pregunta es el índice (desde 0) de la opción correcta. */
 window.HC_DATA = {
   estaciones: [
@@ -20,12 +21,11 @@ window.HC_DATA = {
         { f: "File:Babbage Difference Engine Detail (6224956233).jpg", c: "Detalle de una máquina diferencial construida con los planos de Babbage. Computer History Museum, California.", alt: "Columnas de engranajes de bronce con números grabados" },
         { f: "File:Ada Lovelace portrait.jpg", c: "Ada Lovelace, retrato de Alfred Edward Chalon (hacia 1840).", alt: "Retrato en acuarela de Ada Lovelace con vestido blanco" }
       ],
-      video: {
-        titulo: "Ada Lovelace: la primera programadora", canal: "TikTak Draw",
+      observa: {
         preguntas: [
-          { p: "De niña, además de literatura y música, ¿qué estudió Ada?", o: ["Medicina y química", "Astronomía y matemáticas", "Pintura y danza", "Leyes"], ok: 1, pista: "Su madre quería alimentar su lado racional.", exp: "Ada estudió astronomía y matemáticas, algo poco común para una niña de su época." },
-          { p: "¿Qué era la máquina analítica de Charles Babbage?", o: ["Un telar para hacer telas", "Una máquina de cálculo de uso general, antecedente del computador moderno", "Un reloj de bolsillo", "Una máquina para volar"], ok: 1, pista: "El video dice que fue el antecedente del ordenador moderno.", exp: "Babbage la planeó desde 1834 como una máquina de cálculo de carácter general." },
-          { p: "¿Por qué se considera a Ada la primera programadora de la historia?", o: ["Porque construyó la máquina analítica", "Porque inventó el telégrafo", "Porque en sus notas escribió un programa para que la máquina calculara los números de Bernoulli", "Porque fundó una empresa de computadores"], ok: 2, pista: "Piensa en las notas que agregó a su traducción.", exp: "En sus notas, publicadas en 1843, describió un programa paso a paso, bucles y el uso de tarjetas perforadas." }
+          { foto: 0, p: "¿Cómo se hacen las cuentas con un ábaco?", o: ["Con electricidad", "Moviendo cuentas que se deslizan por varillas", "Escribiendo en una pantalla", "Con tarjetas perforadas"], ok: 1, pista: "Mira las manos de la foto.", exp: "Cada cuenta que se desliza representa un valor; así se suma y se resta sin escribir." },
+          { foto: 1, p: "Observa la Pascalina. ¿Qué piezas usaba para sumar y restar?", o: ["Válvulas de vacío", "Ruedas con números y engranajes", "Un chip", "Una pantalla táctil"], ok: 1, pista: "Fíjate en los círculos con números.", exp: "Al girar las ruedas, los engranajes llevaban la cuenta, como un odómetro." },
+          { foto: 2, p: "Babbage nunca terminó sus máquinas. ¿Qué muestra entonces esta foto?", o: ["Un ábaco gigante", "Un reloj de una iglesia", "Una máquina construida mucho después siguiendo sus planos", "Una calculadora de bolsillo"], ok: 2, pista: "Lee el pie de la foto.", exp: "Con los planos de Babbage se construyeron máquinas diferenciales en museos, más de cien años después." }
         ]
       },
       quiz: [
@@ -53,12 +53,11 @@ window.HC_DATA = {
         { f: "File:The Bombe in Bletchley Park in 2022.jpg", c: "Reconstrucción de la Bombe en Bletchley Park (foto de 2022).", alt: "Máquina grande con muchos tambores de colores en filas" },
         { f: "File:Colossus.jpg", c: "Colossus en Bletchley Park (1943-1945).", alt: "Dos mujeres trabajando frente a los paneles de Colossus" }
       ],
-      video: {
-        titulo: "¿Qué es una máquina de Turing?", canal: "Derivando",
+      observa: {
         preguntas: [
-          { p: "Además de la teoría de la computación, ¿por qué es famoso Alan Turing?", o: ["Inventó el teléfono", "Su trabajo ayudó a romper los códigos de la máquina Enigma", "Construyó el primer celular", "Fundó Microsoft"], ok: 1, pista: "Tiene que ver con la Segunda Guerra Mundial.", exp: "Su trabajo fue decisivo para descifrar Enigma y ayudó a acortar la guerra." },
-          { p: "¿Qué elementos tiene la máquina universal de Turing?", o: ["Una pantalla, un teclado y un ratón", "Una cinta con casillas, una cabeza que lee y escribe, y un programa", "Engranajes y una manivela", "Válvulas de vacío y cables"], ok: 1, pista: "Son tres ingredientes muy sencillos.", exp: "La cinta es la memoria, la cabeza se mueve y escribe símbolos, y el programa le dice qué hacer." },
-          { p: "En un computador actual, ¿qué parte hace el papel de la cinta y cuál el de la cabeza?", o: ["La pantalla es la cinta y el teclado la cabeza", "La memoria es la cinta y el microprocesador la cabeza", "El ratón es la cinta y la impresora la cabeza", "No se parecen en nada"], ok: 1, pista: "Una guarda los datos; la otra lee y ejecuta los programas.", exp: "Nuestros computadores son máquinas de Turing muy rápidas: memoria y microprocesador." }
+          { foto: 1, p: "Esta es una máquina Enigma. ¿Para qué la usaba el ejército alemán?", o: ["Para escribir cartas a mano", "Para cifrar sus mensajes secretos", "Para calcular impuestos", "Para escuchar radio"], ok: 1, pista: "Por eso los británicos querían descifrarla.", exp: "Enigma convertía cada mensaje en un código que cambiaba todos los días." },
+          { foto: 3, p: "La Bombe tiene muchos tambores que giran. ¿Qué buscaba?", o: ["La clave diaria de Enigma", "Petróleo", "La hora exacta", "Música"], ok: 0, pista: "Fue diseñada por Turing y su equipo en Bletchley Park.", exp: "Probaba muy rápido posiciones de Enigma hasta encontrar la clave del día." },
+          { foto: 4, p: "¿Qué tipo de máquina era Colossus?", o: ["Un celular", "Una calculadora de engranajes", "Uno de los primeros computadores electrónicos", "Una máquina de escribir"], ok: 2, pista: "Lee el final del texto de la estación.", exp: "Colossus (1943-1944) usaba válvulas electrónicas para descifrar el código Lorenz." }
         ]
       },
       quiz: [
@@ -85,12 +84,11 @@ window.HC_DATA = {
         { f: "File:ENIAC-changing a tube.jpg", c: "Cambio de una válvula de vacío del ENIAC.", alt: "Persona revisando una fila de válvulas de vacío" },
         { f: "File:Grace Hopper and UNIVAC.jpg", c: "Grace Hopper frente a la consola del UNIVAC I (hacia 1957).", alt: "Grace Hopper sentada junto a la consola del UNIVAC con otras personas" }
       ],
-      video: {
-        titulo: "¿Por qué las primeras computadoras estaban hechas de bombillas?", canal: "Veritasium en español",
+      observa: {
         preguntas: [
-          { p: "¿Qué es un relé (relay)?", o: ["Un interruptor que se cierra con un electroimán", "Una bombilla de colores", "Un tipo de pantalla", "Un cable de cobre"], ok: 0, pista: "Cuando pasa corriente por el electroimán, atrae un interruptor.", exp: "El relé es un interruptor electromecánico: el electroimán lo cierra y, al quitar la corriente, se abre." },
-          { p: "¿Por qué el tubo de vacío (tríodo) era mejor interruptor que el relé?", o: ["Porque era más barato", "Porque no tiene partes que se muevan: cambia rápido y sin ruido", "Porque no usaba electricidad", "Porque era más pequeño que un transistor"], ok: 1, pista: "Los relés eran mecánicos, ruidosos y se desgastaban.", exp: "El tubo solo controla electrones dentro del vacío, así que pasa de 0 a 1 muy rápido y en silencio." },
-          { p: "¿Cuál era una gran falla de los tubos de vacío?", o: ["Eran invisibles", "Sus filamentos debían estar siempre calientes: gastaban mucha energía y eran grandes", "Eran demasiado silenciosos", "Solo funcionaban de día"], ok: 1, pista: "Piensa en una bombilla encendida todo el tiempo.", exp: "Gastaban energía incluso sin usarse, se calentaban y ocupaban mucho espacio." }
+          { foto: 1, p: "Observa a las programadoras del ENIAC. ¿Cómo lo programaban?", o: ["Escribiendo en un teclado", "Hablándole", "Conectando cables e interruptores", "Con un ratón"], ok: 2, pista: "Mira los paneles llenos de cables.", exp: "No había teclado ni pantalla: cada programa se armaba conectando cables a mano." },
+          { foto: 3, p: "¿Por qué había que cambiar las válvulas del ENIAC tan seguido?", o: ["Porque cambiaban de color", "Porque se calentaban y se fundían", "Porque eran de papel", "Porque se perdían"], ok: 1, pista: "Se parecían a bombillas.", exp: "Tenía unas 18.000 válvulas; con tantas, alguna se fundía con frecuencia." },
+          { foto: 4, p: "¿Quién aparece en la foto junto a la consola del UNIVAC I?", o: ["Ada Lovelace", "Grace Hopper", "Alan Turing", "Steve Jobs"], ok: 1, pista: "Es la científica que nombra el texto de la estación.", exp: "Grace Hopper trabajó en el UNIVAC I, uno de los primeros computadores comerciales." }
         ]
       },
       quiz: [
@@ -116,12 +114,11 @@ window.HC_DATA = {
         { f: "File:Intel 4004 Chip Layout (29983532570).jpg", c: "Plano ampliado del chip Intel 4004.", alt: "Dibujo de colores con las pistas internas de un microprocesador" },
         { f: "File:Moore's Law Transistor Count 1970-2020.png", c: "Ley de Moore: transistores por chip entre 1970 y 2020 (Our World in Data).", alt: "Gráfica con puntos que suben en línea recta de 1970 a 2020" }
       ],
-      video: {
-        titulo: "¿Cómo funciona el transistor?", canal: "CuriosaMente",
+      observa: {
         preguntas: [
-          { p: "El transistor funciona como un interruptor. ¿Qué tiene de especial?", o: ["Hay que moverlo con la mano", "Es automático, se activa muy rápido y puede ser muy pequeño", "Solo sirve una vez", "Es más grande que una válvula"], ok: 1, pista: "El video nombra tres grandes diferencias.", exp: "No necesita que alguien lo active, cambia muy rápido y se puede hacer diminuto." },
-          { p: "¿De dónde se obtiene el silicio, el semiconductor de los transistores?", o: ["Del petróleo", "De la arena", "Del cobre", "Del plástico"], ok: 1, pista: "Está en las playas.", exp: "El silicio se obtiene de la arena y conduce la electricidad solo en ciertas condiciones." },
-          { p: "Según la Ley de Moore (ajustada en los años 70), ¿cada cuánto se duplican los transistores en un chip?", o: ["Cada mes", "Cada dos años", "Cada diez años", "Nunca"], ok: 1, pista: "Primero Moore dijo 'cada año' y después lo ajustó.", exp: "Moore lo planteó en 1965 y en los años 70 lo ajustó a cada dos años." }
+          { foto: 0, p: "Esta es una réplica del primer transistor (1947). ¿Qué pieza reemplazó?", o: ["La válvula de vacío", "El ratón", "La pantalla", "El teclado"], ok: 0, pista: "La pieza anterior se calentaba como una bombilla.", exp: "El transistor hace el mismo trabajo de interruptor, pero más pequeño y gastando menos energía." },
+          { foto: 2, p: "Este dibujo de colores es el plano de un chip. ¿Qué tiene adentro el Intel 4004?", o: ["18.000 válvulas", "Unos 2.300 transistores", "Engranajes de bronce", "Un ábaco"], ok: 1, pista: "Revisa los datos de la estación.", exp: "El 4004 (1971) fue el primer microprocesador comercial: un procesador completo en un chip." },
+          { foto: 3, p: "En la gráfica de la Ley de Moore los puntos suben sin parar. ¿Qué significa?", o: ["Que los chips son cada vez más grandes", "Que hay cada vez menos transistores", "Que los transistores por chip crecen muy rápido: se duplican cerca de cada dos años", "Que los computadores no cambian"], ok: 2, pista: "Cada punto es un chip de un año distinto.", exp: "Por eso un celular de hoy tiene miles de millones de transistores." }
         ]
       },
       quiz: [
@@ -148,12 +145,11 @@ window.HC_DATA = {
         { f: "File:IBM PC-IMG 7271.jpg", c: "IBM PC modelo 5150 (1981). Museo Bolo, Suiza.", alt: "Computador IBM con monitor verde, teclado y dos unidades de disquete" },
         { f: "File:Steve Jobs and Macintosh computer, January 1984, by Bernard Gotfryd - edited.jpg", c: "Steve Jobs con el Macintosh, enero de 1984. Foto de Bernard Gotfryd.", alt: "Steve Jobs sentado junto a un computador Macintosh blanco" }
       ],
-      video: {
-        titulo: "IBM PC: Xerox crea por accidente a Apple", canal: "History Latinoamérica",
+      observa: {
         preguntas: [
-          { p: "Comparado con el Xerox Alto, ¿qué le faltaba al Apple II?", o: ["Teclado", "Íconos, menús y ratón", "Electricidad", "Pantalla"], ok: 1, pista: "Es lo que hoy llamamos interfaz gráfica.", exp: "El Alto ya tenía íconos, menús y ratón; el Apple II era mucho más básico." },
-          { p: "Antes del PC, ¿a quién le vendía IBM sus computadores?", o: ["A niños", "A empresas, con computadores muy grandes", "A tiendas de juguetes", "No vendía computadores"], ok: 1, pista: "IBM pensaba que la gente común no necesitaba un computador en casa.", exp: "IBM vendía máquinas voluminosas a empresas; el PC cambió esa idea." },
-          { p: "¿De qué empresa era el sistema operativo del IBM PC (1981)?", o: ["Apple", "Xerox", "Microsoft", "Motorola"], ok: 2, pista: "La empresa de Bill Gates.", exp: "IBM se asoció con Microsoft; por eso Microsoft creció tanto con los PC." }
+          { foto: 1, p: "Mira el Altair 8800: no tiene teclado ni pantalla. ¿Cómo se usaba?", o: ["Con interruptores y luces", "Con la voz", "Con una pantalla táctil", "Con un ratón"], ok: 0, pista: "Fíjate en el frente de la caja azul.", exp: "Se programaba subiendo y bajando interruptores; las luces mostraban el resultado." },
+          { foto: 0, p: "El Xerox Alto (1973) tenía teclado, pantalla y ratón. ¿Qué novedad mostraba en la pantalla?", o: ["Solo números verdes", "Ventanas e íconos que se manejan con el ratón", "Películas a color", "Nada, no tenía pantalla"], ok: 1, pista: "Es lo que hoy llamamos interfaz gráfica.", exp: "El Alto no se vendió al público, pero inspiró al Macintosh y a Windows." },
+          { foto: 3, p: "¿Qué sistema operativo usaba el IBM PC de 1981?", o: ["Windows 11", "Android", "MS-DOS", "iOS"], ok: 2, pista: "Lo hizo Microsoft.", exp: "Con el IBM PC y MS-DOS, el diseño del PC se volvió el estándar." }
         ]
       },
       quiz: [
@@ -178,12 +174,11 @@ window.HC_DATA = {
         { f: "File:Sir Tim Berners-Lee (cropped).jpg", c: "Tim Berners-Lee, creador de la World Wide Web (foto de 2014).", alt: "Retrato de Tim Berners-Lee sonriendo" },
         { f: "File:First Web Server.jpg", c: "El computador NeXT que fue el primer servidor web, en el CERN.", alt: "Computador negro en forma de cubo con un monitor y una etiqueta" }
       ],
-      video: {
-        titulo: "La historia de internet (Draw My Life)", canal: "DRAW MY LIFE en Español",
+      observa: {
         preguntas: [
-          { p: "¿Para qué se creó ARPANET en 1969?", o: ["Para ver videos", "Para no depender de un solo computador central y que las comunicaciones fueran menos vulnerables", "Para jugar en línea", "Para vender celulares"], ok: 1, pista: "Se creó durante la Guerra Fría.", exp: "Al repartir la red entre muchos computadores, si uno fallaba los demás seguían comunicados." },
-          { p: "¿Qué pasó con el primer mensaje enviado por ARPANET?", o: ["Llegó completo en un segundo", "Se intentó escribir 'login' y solo llegó una parte", "Era una foto", "Nunca se envió"], ok: 1, pista: "El sistema falló a mitad de la palabra.", exp: "Un estudiante tecleó 'login' y el otro computador recibió solo una parte antes de fallar." },
-          { p: "¿Qué es la World Wide Web?", o: ["Lo mismo que internet", "Una forma gráfica de explorar internet, con páginas de texto, imágenes y enlaces", "Un cable submarino", "Un tipo de computador"], ok: 1, pista: "Se usa con un navegador.", exp: "La web es un servicio que funciona sobre internet; internet es la red." }
+          { foto: 0, p: "Este gabinete es un IMP. ¿Para qué servía?", o: ["Para imprimir fotos", "Para conectar cada computador a ARPANET", "Para enfriar la sala", "Para guardar cartas"], ok: 1, pista: "Lee el pie de la foto.", exp: "Los IMP fueron los primeros aparatos que unían computadores en una red." },
+          { foto: 1, p: "¿Qué creó Tim Berners-Lee?", o: ["El primer celular", "La World Wide Web", "El transistor", "La máquina Enigma"], ok: 1, pista: "Lo propuso en el CERN en 1989.", exp: "La web son páginas unidas por enlaces que se abren con un navegador." },
+          { foto: 2, p: "Este computador NeXT fue el primer servidor web. ¿Dónde estaba?", o: ["En Bletchley Park", "En la Universidad de Harvard", "En el CERN, Suiza", "En Nueva York"], ok: 2, pista: "Es un laboratorio de física en Europa.", exp: "Allí se publicó el primer sitio web, en 1991." }
         ]
       },
       quiz: [
@@ -210,12 +205,11 @@ window.HC_DATA = {
         { f: "File:IPhone First Generation (cropped).jpg", c: "iPhone de primera generación (2007).", alt: "Teléfono negro con pantalla de íconos de colores" },
         { f: "File:Motorola DynaTAC and Samsung Galaxy Note Edge.jpg", c: "Un DynaTAC junto a un teléfono inteligente de 2014: 30 años de diferencia.", alt: "Un celular antiguo grande al lado de un teléfono inteligente delgado" }
       ],
-      video: {
-        titulo: "La evolución de los celulares (1973-hoy)", canal: "Bombilla Azul TV",
+      observa: {
         preguntas: [
-          { p: "¿Quién hizo la primera llamada desde un celular, y en qué año?", o: ["Steve Jobs, en 2007", "Martin Cooper, en 1973", "Alan Turing, en 1936", "Bill Gates, en 1981"], ok: 1, pista: "Fue en Nueva York, con un Motorola.", exp: "Martin Cooper llamó el 3 de abril de 1973 con un teléfono que pesaba cerca de un kilo." },
-          { p: "¿Qué tenía el IBM Simon (1994) que sorprende para su época?", o: ["Cámara de 4K", "Pantalla táctil, calculadora, fax y correo electrónico", "Conexión 5G", "Reconocimiento facial"], ok: 1, pista: "Por eso se le considera el primer teléfono inteligente.", exp: "Aunque no lo creas, en 1994 ya existían pantallas táctiles." },
-          { p: "¿Qué presentó el iPhone el 9 de enero de 2007?", o: ["Una antena más larga", "Un teclado de 40 botones", "Un diseño con una sola tecla y pantalla táctil", "Una batería de una semana"], ok: 2, pista: "Casi todo se maneja con los dedos.", exp: "El iPhone reemplazó los botones por una pantalla táctil, y la historia de los celulares cambió." }
+          { foto: 1, p: "Mira el DynaTAC 8000X (1983). ¿Cómo era comparado con un celular de hoy?", o: ["Más delgado", "Grande, pesado y con poca batería", "Con cámara", "Igual"], ok: 1, pista: "Fíjate en su tamaño y en la antena.", exp: "Su batería alcanzaba para poco tiempo de conversación." },
+          { foto: 2, p: "¿Qué tenía el IBM Simon que lo hace el primer teléfono inteligente?", o: ["Antena doble", "Pantalla táctil, correo y calendario", "Cámara 4K", "Conexión 5G"], ok: 1, pista: "Mira la pantalla verde de la foto.", exp: "Salió a la venta en 1994, trece años antes del iPhone." },
+          { foto: 3, p: "¿Qué cambió el iPhone en 2007?", o: ["Agregó una antena", "Puso una pantalla multitáctil en lugar de casi todos los botones", "Volvió a los botones grandes", "Quitó la pantalla"], ok: 1, pista: "Se maneja con los dedos.", exp: "Desde entonces casi todos los celulares se manejan tocando la pantalla." }
         ]
       },
       quiz: [

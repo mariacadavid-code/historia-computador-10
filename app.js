@@ -35,12 +35,11 @@
   function titleHTML(t) { var w = t.split(" "); var last = w.pop(); return esc(w.join(" ")) + ' <span class="serif">' + esc(last) + "</span>"; }
   var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var params = new URLSearchParams(location.search);
-  function teacherMode() { return params.get("teacher") === "1" || lsGet("hc10-teacher") === "1"; }
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
   /* ---------- Estado ---------- */
-  function blank() { return { r: "0000000", v: "0000000", vq: ST.map(function (s) { return s.video.preguntas.map(function () { return 0; }); }), q: ST.map(function () { return -1; }), f: -1, c: [], b: [] }; }
+  function blank() { return { r: "0000000", v: "0000000", vq: ST.map(function (s) { return s.observa.preguntas.map(function () { return 0; }); }), q: ST.map(function () { return -1; }), f: -1, c: [], b: [] }; }
   function normalize(s) {
     var b = blank();
     if (!s || typeof s !== "object") return b;
@@ -81,11 +80,11 @@
   window.addEventListener("pagehide", function () { if (SCORM.connected) { SCORM.set("cmi.core.session_time", sessionTime()); SCORM.set("cmi.core.exit", allDone() ? "" : "suspend"); SCORM.finish(); } });
 
   /* ---------- Puntos y progreso ---------- */
-  function vqPts(i) { return S.vq[i].filter(function (x) { return x === 1; }).length * P.preguntaVideo; }
-  function stationPts(i) { return (S.r[i] === "1" ? P.lectura : 0) + (S.v[i] === "1" ? P.video : 0) + vqPts(i) + Math.max(0, S.q[i]) * P.preguntaQuiz; }
+  function vqPts(i) { return S.vq[i].filter(function (x) { return x === 1; }).length * P.preguntaFoto; }
+  function stationPts(i) { return (S.r[i] === "1" ? P.lectura : 0) + (S.v[i] === "1" ? P.observa : 0) + vqPts(i) + Math.max(0, S.q[i]) * P.preguntaQuiz; }
   function finalPts() { return S.f < 0 ? 0 : Math.round(P.quizFinal * S.f / D.final.length); }
   function points() { var t = 0; for (var i = 0; i < ST.length; i++) t += stationPts(i); return t + finalPts(); }
-  function maxPoints() { var t = 0; ST.forEach(function (s) { t += P.lectura + P.video + s.video.preguntas.length * P.preguntaVideo + s.quiz.length * P.preguntaQuiz; }); return t + P.quizFinal; }
+  function maxPoints() { var t = 0; ST.forEach(function (s) { t += P.lectura + P.observa + s.observa.preguntas.length * P.preguntaFoto + s.quiz.length * P.preguntaQuiz; }); return t + P.quizFinal; }
   function stationDone(i) { return S.r[i] === "1" && S.v[i] === "1" && S.q[i] >= 0; }
   function unlocked(i) { return i === 0 || (S.r[i - 1] === "1" && S.q[i - 1] >= 0); }
   function finalUnlocked() { return S.q.every(function (x) { return x >= 0; }); }
@@ -138,7 +137,7 @@
   }
 
   /* ---------- Barra superior ---------- */
-  var TABS = [["inicio", "Inicio"], ["ruta", "Ruta"], ["videos", "Videos"], ["galeria", "Galería"], ["quiz", "Quiz"], ["premios", "Premios"], ["docente", "Panel docente"]];
+  var TABS = [["inicio", "Inicio"], ["ruta", "Ruta"], ["galeria", "Galería"], ["quiz", "Quiz"], ["premios", "Premios"], ["docente", "Panel docente"]];
   function paintPoints() { var b = $("#pts b"); if (b) b.textContent = fmt(points()); }
   function paintNav(tab) {
     document.querySelectorAll(".nav-link").forEach(function (a) { var on = a.dataset.tab === tab; a.classList.toggle("active", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
@@ -176,7 +175,7 @@
     document.body.appendChild(box); document.addEventListener("keydown", onKey); cbtn.focus();
   }
 
-  /* ---------- Preguntas (quiz y video) ---------- */
+  /* ---------- Preguntas (quiz y fotos) ---------- */
   var LET = "ABCD";
   // Pregunta de una sola respuesta (quiz): al elegir se bloquea y se muestra la explicación.
   function quizQuestion(q, i, onAnswer) {
@@ -194,8 +193,8 @@
     });
     return h("div", { class: "q" }, h("h4", {}, (i + 1) + ". " + q.p), h("div", { class: "opts" }, buttons), fb);
   }
-  // Pregunta con reintento y pista (videos): no penaliza, pero solo suma si acierta al primer intento.
-  function retryQuestion(q, onDone) {
+  // Pregunta con reintento y pista: no penaliza, pero solo suma si acierta al primer intento.
+  function retryQuestion(q, onDone, label) {
     var tries = 0;
     var fb = h("div", { class: "feedback", hidden: true, "aria-live": "polite" });
     var cont = h("button", { class: "btn btn-dark", type: "button", hidden: true }, "Continuar");
@@ -204,7 +203,7 @@
         tries++;
         if (j === q.ok) {
           buttons.forEach(function (b) { b.disabled = true; }); buttons[j].classList.add("right");
-          fb.hidden = false; fb.className = "feedback ok"; fb.textContent = (tries === 1 ? "¡Correcto al primer intento! +" + P.preguntaVideo + " puntos. " : "¡Bien! ") + q.exp;
+          fb.hidden = false; fb.className = "feedback ok"; fb.textContent = (tries === 1 ? "¡Correcto al primer intento! +" + P.preguntaFoto + " puntos. " : "¡Bien! ") + q.exp;
           cont.hidden = false; cont.focus();
           cont.onclick = function () { onDone(tries === 1); };
         } else {
@@ -213,112 +212,43 @@
         }
       } }, h("span", { class: "letter" }, LET[j]), h("span", {}, o));
     });
-    return h("div", { class: "q" }, h("p", { class: "eyebrow" }, "Pregunta del video"), h("h4", {}, q.p), h("div", { class: "opts" }, buttons), fb, h("div", { class: "row", style: { marginTop: "12px" } }, cont));
+    return h("div", { class: "q" }, h("p", { class: "eyebrow" }, label || "Observa y responde"), h("h4", {}, q.p), h("div", { class: "opts" }, buttons), fb, h("div", { class: "row", style: { marginTop: "12px" } }, cont));
   }
 
-  /* ---------- Reproductor de YouTube con pausas ---------- */
-  var ytReady = null, activePlayer = null;
-  function loadYT() {
-    if (ytReady) return ytReady;
-    ytReady = new Promise(function (res, rej) {
-      if (window.YT && window.YT.Player) return res(window.YT);
-      var to = setTimeout(function () { rej(new Error("timeout")); }, 9000);
-      window.onYouTubeIframeAPIReady = function () { clearTimeout(to); res(window.YT); };
-      var s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; s.async = true;
-      s.onerror = function () { clearTimeout(to); rej(new Error("no carga")); };
-      document.head.appendChild(s);
-    });
-    ytReady.catch(function () { ytReady = null; });
-    return ytReady;
-  }
-  function stopPlayer() { if (activePlayer) { clearInterval(activePlayer.timer); try { activePlayer.p.destroy(); } catch (e) {} activePlayer = null; } }
-
-  function videoBlock(i) {
-    var st = ST[i], vc = CFG.videos[st.n] || {}, qs = st.video.preguntas, pauses = vc.pausas || [];
-    var yurl = "https://www.youtube.com/watch?v=" + vc.id;
-    var wrap = h("div", { class: "player-wrap" }, h("div", { id: "yt-" + st.n }));
+  /* ---------- Observa y responde: 3 preguntas, cada una sobre una foto de la estación ---------- */
+  function observaBlock(i) {
+    var st = ST[i], qs = st.observa.preguntas;
     var status = h("div", { class: "vq-list" });
-    var below = h("div");
+    var stage = h("div");
     function paintStatus() {
       status.innerHTML = "";
-      qs.forEach(function (_, j) { var v = S.vq[i][j]; status.appendChild(h("span", { class: v === 1 ? "ok" : "" }, "Pregunta " + (j + 1) + ": " + (v === 1 ? "✔ +" + P.preguntaVideo : v === 2 ? "respondida" : "pendiente"))); });
-      status.appendChild(h("span", { class: S.v[i] === "1" ? "ok" : "" }, S.v[i] === "1" ? "Video visto ✔ +" + P.video : "Video: sin terminar"));
+      qs.forEach(function (_, j) { var v = S.vq[i][j]; status.appendChild(h("span", { class: v === 1 ? "ok" : "" }, "Foto " + (j + 1) + ": " + (v === 1 ? "✔ +" + P.preguntaFoto : v === 2 ? "respondida" : "pendiente"))); });
+      status.appendChild(h("span", { class: S.v[i] === "1" ? "ok" : "" }, S.v[i] === "1" ? "Completo ✔ +" + P.observa : "Sin terminar"));
     }
-    function answer(j, first) { if (!S.vq[i][j]) { S.vq[i][j] = first ? 1 : 2; award(first ? P.preguntaVideo : 0, "pregunta del video"); } paintStatus(); }
-    function markSeen() {
-      if (S.v[i] === "1") return;
-      if (S.vq[i].some(function (x) { return !x; })) return;
-      setBit("v", i); award(P.video, "video completo"); paintStatus(); confetti();
+    function answer(j, first) { if (!S.vq[i][j]) { S.vq[i][j] = first ? 1 : 2; award(first ? P.preguntaFoto : 0, "pregunta de la foto"); } paintStatus(); }
+    function markDone() {
+      if (S.v[i] === "1" || S.vq[i].some(function (x) { return !x; })) return;
+      setBit("v", i); award(P.observa, "Observa y responde"); paintStatus(); confetti();
     }
-
-    function fallback(reason) {
-      stopPlayer();
-      wrap.innerHTML = "";
-      var thumb = h("img", { src: "https://i.ytimg.com/vi/" + vc.id + "/hqdefault.jpg", alt: "", onerror: function () { thumb.remove(); } });
-      wrap.appendChild(h("div", { class: "video-fallback" }, thumb,
-        h("p", { style: { margin: 0, fontWeight: 700 } }, reason || "El video no se puede reproducir aquí."),
-        h("div", { class: "row", style: { justifyContent: "center" } },
-          h("a", { class: "btn btn-lime", href: yurl, target: "_blank", rel: "noopener", onclick: function () { seenBtn.disabled = false; } }, icon("i-ext"), "Abrir en YouTube"),
-          seenBtn)));
+    function render() {
+      stage.innerHTML = "";
+      var j = -1;
+      for (var k = 0; k < qs.length; k++) if (!S.vq[i][k]) { j = k; break; }
+      if (j < 0) {
+        markDone();
+        stage.appendChild(h("div", { class: "obs-done" }, qs.map(function (q) {
+          var f = st.fotos[q.foto], m = F[f.f] || {};
+          return h("div", { class: "obs-mini" }, h("img", { src: m.src || commonsUrl(f.f, 480), alt: f.alt, loading: "lazy" }),
+            h("p", {}, h("b", {}, q.p), h("br"), "✔ " + q.o[q.ok]));
+        })));
+        return;
+      }
+      var q = qs[j];
+      stage.appendChild(h("div", { class: "obs" }, photo(st.fotos[q.foto]),
+        h("div", { class: "card obs-q" }, retryQuestion(q, function (first) { answer(j, first); render(); }, "Foto " + (j + 1) + " de " + qs.length))));
     }
-    var seenBtn = h("button", { class: "btn", type: "button", disabled: true, onclick: function () { askAll(); } }, icon("i-check"), "Marcar como visto");
-    function askAll() {
-      below.innerHTML = "";
-      var pend = qs.map(function (q, j) { return j; }).filter(function (j) { return !S.vq[i][j]; });
-      if (!pend.length) { markSeen(); return; }
-      var k = 0;
-      (function next() {
-        if (k >= pend.length) { below.innerHTML = ""; markSeen(); return; }
-        var j = pend[k++];
-        below.innerHTML = "";
-        below.appendChild(h("div", { class: "card", style: { marginTop: "14px" } }, retryQuestion(qs[j], function (first) { answer(j, first); next(); })));
-      })();
-    }
-
-    function start() {
-      loadYT().then(function (YT) {
-        if (!document.body.contains(wrap)) return;
-        var overlayOn = false, clock = null, times = [];
-        var p = new YT.Player("yt-" + st.n, {
-          videoId: vc.id, width: "100%", height: "100%",
-          playerVars: { rel: 0, modestbranding: 1, playsinline: 1, hl: "es", cc_lang_pref: "es", origin: location.origin && location.origin !== "null" ? location.origin : undefined },
-          events: {
-            onReady: function () {
-              activePlayer = { p: p, timer: setInterval(tick, 250) };
-              if (teacherMode()) {
-                clock = h("span", {}, "0 s");
-                wrap.appendChild(h("div", { class: "teacher-clock", title: "Modo docente" }, "⏱ ", clock, h("button", { type: "button", onclick: function () { var t = Math.floor(p.getCurrentTime()); try { navigator.clipboard.writeText(String(t)); toast("Copiado: " + t + " s"); } catch (e) { toast(t + " s"); } } }, "copiar")));
-              }
-            },
-            onStateChange: function (e) { if (e.data === 0) { if (S.vq[i].some(function (x) { return !x; })) askAll(); else markSeen(); } },
-            onError: function (e) { fallback(e.data === 101 || e.data === 150 ? "El dueño del video no permite verlo dentro de otros sitios." : "El video no está disponible en este momento."); }
-          }
-        });
-        function tick() {
-          var t, d;
-          try { t = p.getCurrentTime(); d = p.getDuration(); } catch (e) { return; }
-          if (clock) clock.textContent = Math.floor(t) + " s / " + Math.floor(d || 0) + " s";
-          if (!d) return;
-          times = pauses.map(function (x) { return x < 1 ? x * d : x; });
-          if (!overlayOn) {
-            for (var j = 0; j < qs.length; j++) if (!S.vq[i][j] && times[j] != null && t >= times[j]) { show(j); break; }
-          }
-          if (t >= d * .97 && S.vq[i].every(function (x) { return x; })) markSeen();
-        }
-        function show(j) {
-          overlayOn = true; try { p.pauseVideo(); } catch (e) {}
-          var ov = h("div", { class: "overlay" }, h("div", { class: "card" }, retryQuestion(qs[j], function (first) { answer(j, first); ov.remove(); overlayOn = false; try { p.playVideo(); } catch (e) {} })));
-          wrap.appendChild(ov);
-          var b = ov.querySelector(".opt"); if (b) b.focus();
-        }
-      }).catch(function () { fallback("No se pudo cargar YouTube desde este sitio."); });
-    }
-
-    paintStatus();
-    setTimeout(start, 0);
-    return h("div", {}, wrap, status, below,
-      h("p", { class: "muted", style: { fontSize: ".8rem", marginTop: "8px" } }, "Video: «" + st.video.titulo + "», canal " + st.video.canal + ". El video se pausa para hacerte " + qs.length + " preguntas. ",
-        h("a", { href: yurl, target: "_blank", rel: "noopener" }, "Abrir en YouTube")));
+    paintStatus(); render();
+    return h("div", {}, h("p", { class: "muted", style: { margin: "0 0 12px" } }, "Mira cada foto con atención (puedes ampliarla) y responde. Si fallas, recibes una pista."), stage, status);
   }
 
   /* ---------- Vistas ---------- */
@@ -326,8 +256,8 @@
     var hb = buddy("¡Hola! Soy Honti. Vamos a viajar desde las máquinas que llenaban una sala hasta el celular de tu bolsillo.", "hola");
     var cur = currentStation();
     var answers = {
-      "¿Qué hago primero?": cur >= 0 ? "Entra a la estación " + (cur + 1) + ": " + ST[cur].titulo + ". Lee, mira el video y haz el quiz." : "¡Ya recorriste todas las estaciones! Ve al quiz final.",
-      "¿Cómo gano puntos?": "Lees una estación (+" + P.lectura + "), ves el video (+" + P.video + "), aciertas preguntas del video (+" + P.preguntaVideo + " cada una) y respondes los quices.",
+      "¿Qué hago primero?": cur >= 0 ? "Entra a la estación " + (cur + 1) + ": " + ST[cur].titulo + ". Lee, observa las fotos y haz el quiz." : "¡Ya recorriste todas las estaciones! Ve al quiz final.",
+      "¿Cómo gano puntos?": "Lees una estación (+" + P.lectura + "), respondes las preguntas de las fotos (+" + P.preguntaFoto + " cada una, +" + P.observa + " al completar) y haces los quices.",
       "¿Qué premios hay?": "Los premios se desbloquean con puntos. Mira la pestaña Premios: los puntos nunca se gastan."
     };
     var sugg = h("div", { class: "sugg" }, Object.keys(answers).map(function (k) { return h("button", { class: "btn btn-sm", type: "button", onclick: function () { hb.say(answers[k], "piensa", true); } }, k); }));
@@ -345,10 +275,10 @@
         h("div", {},
           h("span", { class: "chip" }, icon("i-chip"), "Historia del computador · Grado 10°"),
           h("h1", { style: { marginTop: "16px" }, html: 'De una sala entera a tu <span class="serif">bolsillo</span>' }),
-          h("p", { class: "lead" }, (name ? name + ", r" : "R") + "ecorre 7 estaciones: de Ada Lovelace y Alan Turing a los gigantes de válvulas, el transistor, el PC y el celular. Cada estación tiene fotos reales, un video con preguntas y un quiz."),
+          h("p", { class: "lead" }, (name ? name + ", r" : "R") + "ecorre 7 estaciones: de Ada Lovelace y Alan Turing a los gigantes de válvulas, el transistor, el PC y el celular. Cada estación tiene fotos reales con preguntas y un quiz."),
           h("div", { class: "row", style: { marginTop: "18px" } },
             h("a", { class: "btn btn-dark", href: cur >= 0 ? "#/estacion/" + (cur + 1) : "#/quiz" }, icon("i-route"), cur > 0 ? "Seguir la ruta" : cur === 0 ? "Empezar la ruta" : "Ir al quiz final"),
-            h("a", { class: "btn btn-lime", href: "#/videos" }, icon("i-play"), "Ver videos"))),
+            h("a", { class: "btn btn-lime", href: "#/galeria" }, icon("i-play"), "Ver las fotos"))),
         h("div", { class: "buddy-box" }, hb.el, sugg)),
       h("h2", { class: "section-title" }, "Tus metas"),
       h("div", { class: "grid g3" },
@@ -358,7 +288,7 @@
       h("h2", { class: "section-title" }, "Cómo funciona"),
       h("div", { class: "grid g3" },
         h("div", { class: "card" }, h("span", { class: "moment m-act" }, "1 · Activación"), h("p", {}, "Empiezas cada estación con una pregunta para pensar.")),
-        h("div", { class: "card" }, h("span", { class: "moment m-con" }, "2 · Construcción"), h("p", {}, "Lees un texto corto, miras las fotos y el video con preguntas.")),
+        h("div", { class: "card" }, h("span", { class: "moment m-con" }, "2 · Construcción"), h("p", {}, "Lees un texto corto y respondes preguntas sobre fotos reales de la época.")),
         h("div", { class: "card" }, h("span", { class: "moment m-cons" }, "3 · Consolidación"), h("p", {}, "Respondes el quiz y haces la tarea en tu cuaderno."))));
   }
 
@@ -387,7 +317,7 @@
     var hb = buddy(s.activacion, "piensa");
     var readBtn = h("button", { class: "btn " + (S.r[i] === "1" ? "" : "btn-dark"), type: "button", disabled: S.r[i] === "1", onclick: function () {
       setBit("r", i); readBtn.disabled = true; readBtn.className = "btn"; readBtn.lastChild.textContent = "Lectura registrada ✔";
-      award(P.lectura, "lectura"); hb.say("¡Muy bien! Ahora mira el video: se pausa para hacerte preguntas.", "celebra", true);
+      award(P.lectura, "lectura"); hb.say("¡Muy bien! Ahora observa las fotos y responde sus preguntas.", "celebra", true);
     } }, icon("i-book"), S.r[i] === "1" ? "Lectura registrada ✔" : "Ya leí la estación (+" + P.lectura + ")");
 
     // Quiz de la estación
@@ -429,7 +359,7 @@
         h("p", { class: "muted", style: { fontSize: ".8rem", marginTop: "6px" } }, "Cuenta: operaciones del celular ÷ 5.000."));
     }
 
-    var vid = h("div", { id: "video" }, videoBlock(i));
+    var vid = h("div", { id: "observa" }, observaBlock(i));
     var view = h("section", { class: "view" },
       h("p", { class: "eyebrow" }, h("a", { href: "#/ruta" }, "← Ruta"), " · Estación " + n + " de 7"),
       h("span", { class: "chip soft mono" }, icon(s.icono), s.fecha),
@@ -445,7 +375,7 @@
       h("div", { class: "photos" }, s.fotos.map(photo)),
       h("div", { class: "row", style: { margin: "18px 0" } }, readBtn),
       calc,
-      h("h3", { style: { margin: "22px 0 10px" } }, "Video con preguntas"),
+      h("h3", { style: { margin: "22px 0 10px" } }, "Observa y responde"),
       vid,
 
       h("div", { class: "section-title" }, h("span", { class: "moment m-cons", style: { margin: 0 } }, "Consolidación")),
@@ -455,22 +385,8 @@
       h("div", { class: "station-nav" },
         n > 1 ? h("a", { class: "btn", href: "#/estacion/" + (n - 1) }, "← Estación " + (n - 1)) : h("span"),
         n < 7 ? h("a", { class: "btn btn-dark", href: "#/estacion/" + (n + 1) }, "Estación " + (n + 1) + " →") : h("a", { class: "btn btn-lime", href: "#/quiz" }, "Quiz final →")));
-    if (focus === "video") setTimeout(function () { vid.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" }); }, 80);
+    if (focus === "observa") setTimeout(function () { vid.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" }); }, 80);
     return view;
-  }
-
-  function vVideos() {
-    return h("section", { class: "view" },
-      h("p", { class: "eyebrow" }, "Videos"), h("h1", { html: 'Mira, pausa y <span class="serif">responde</span>' }),
-      h("p", { class: "lead" }, "Cada video se detiene para hacerte una pregunta. Si aciertas al primer intento ganas +" + P.preguntaVideo + "; si fallas, recibes una pista y vuelves a intentar."),
-      h("div", { class: "vlist", style: { marginTop: "18px" } }, ST.map(function (s, i) {
-        var vc = CFG.videos[s.n] || {}, open = unlocked(i);
-        var th = h("img", { src: "https://i.ytimg.com/vi/" + vc.id + "/mqdefault.jpg", alt: "", loading: "lazy", onerror: function () { th.remove(); } });
-        var inner = [h("div", { class: "thumb" }, th, h("span", { class: "play" }, icon(open ? "i-play" : "i-lock"))),
-          h("div", {}, h("p", { class: "eyebrow", style: { margin: 0 } }, "Estación " + s.n + " · " + s.titulo), h("b", {}, s.video.titulo), h("p", { class: "muted", style: { margin: "2px 0 6px", fontSize: ".82rem" } }, s.video.canal),
-            h("span", { class: "chip " + (S.v[i] === "1" ? "ok" : "soft") }, S.v[i] === "1" ? "Visto ✔" : open ? s.video.preguntas.length + " preguntas" : "Bloqueado"))];
-        return open ? h("a", { class: "card vcard", href: "#/estacion/" + s.n + "/video" }, inner) : h("div", { class: "card vcard", style: { opacity: .5 } }, inner);
-      })));
   }
 
   function vGaleria(filter) {
@@ -538,7 +454,7 @@
         : h("span", { class: "chip soft" }, icon("i-lock"), "Te faltan " + (pr.puntos - pts) + " puntos");
       return h("div", { class: "card prize " + (open ? "" : "locked") }, h("span", { class: "cost" }, fmt(pr.puntos) + " pts"), h("h3", { style: { margin: 0 } }, pr.nombre), h("p", { class: "muted", style: { margin: 0 } }, pr.detalle), h("div", {}, btn));
     });
-    var rows = [["Leer una estación", P.lectura, "7 estaciones"], ["Ver un video completo", P.video, "7 videos"], ["Pregunta del video al primer intento", P.preguntaVideo, "3 por video"], ["Pregunta del quiz de estación", P.preguntaQuiz, "hasta " + 3 * P.preguntaQuiz + " por estación"], ["Quiz final completo", P.quizFinal, Math.round(P.quizFinal / 10) + " por acierto"]];
+    var rows = [["Leer una estación", P.lectura, "7 estaciones"], ["Completar «Observa y responde»", P.observa, "7 estaciones"], ["Pregunta de una foto al primer intento", P.preguntaFoto, "3 por estación"], ["Pregunta del quiz de estación", P.preguntaQuiz, "hasta " + 3 * P.preguntaQuiz + " por estación"], ["Quiz final completo", P.quizFinal, Math.round(P.quizFinal / 10) + " por acierto"]];
     return h("section", { class: "view" },
       h("p", { class: "eyebrow" }, "Premios"), h("h1", { html: 'Tu esfuerzo tiene <span class="serif">premio</span>' }),
       h("p", { class: "lead" }, "Tienes ", h("b", { class: "mono" }, fmt(pts)), " de " + fmt(maxPoints()) + " puntos posibles. Los premios se desbloquean al llegar a sus puntos; los puntos no se gastan."),
@@ -565,7 +481,7 @@
         h("div", { class: "card", style: { maxWidth: "420px" } }, h("label", { class: "field", for: "pin" }, "Clave del panel", pin), h("div", { class: "row", style: { marginTop: "12px" } }, h("button", { class: "btn btn-dark", type: "button", onclick: go }, "Entrar")), msg));
     }
     // Progreso en este equipo
-    var prog = h("table", {}, h("thead", {}, h("tr", {}, ["Estación", "Lectura", "Video", "Preguntas video", "Quiz", "Puntos"].map(function (x) { return h("th", {}, x); }))),
+    var prog = h("table", {}, h("thead", {}, h("tr", {}, ["Estación", "Lectura", "Observa", "Preguntas fotos", "Quiz", "Puntos"].map(function (x) { return h("th", {}, x); }))),
       h("tbody", {}, ST.map(function (s, i) { return h("tr", {}, h("td", {}, s.n + ". " + s.titulo), h("td", {}, S.r[i] === "1" ? "✔" : "—"), h("td", {}, S.v[i] === "1" ? "✔" : "—"), h("td", { class: "num" }, S.vq[i].map(function (x) { return x === 1 ? "✔" : x === 2 ? "·" : "—"; }).join(" ")), h("td", { class: "num" }, S.q[i] < 0 ? "—" : S.q[i] + "/3"), h("td", { class: "num" }, stationPts(i))); }),
         h("tr", {}, h("td", {}, "Quiz final"), h("td"), h("td"), h("td"), h("td", { class: "num" }, S.f < 0 ? "—" : S.f + "/10"), h("td", { class: "num" }, finalPts()))));
     // Editor de configuración
@@ -590,15 +506,12 @@
       } catch (e) { toast("No se pudo descargar. Copia el texto."); }
     };
     var copy = function () { try { navigator.clipboard.writeText(pre.textContent).then(function () { toast("Configuración copiada"); }); } catch (e) { toast("Selecciona el texto y cópialo."); } };
-    var tm = teacherMode();
     var scormInfo = SCORM.connected ? "Conectado a un LMS (SCORM 1.2). Estado: " + SCORM.get("cmi.core.lesson_status") + " · nota: " + SCORM.get("cmi.core.score.raw") + " %" : "Sin LMS: el avance se guarda solo en este navegador (localStorage).";
     return h("section", { class: "view" },
       h("p", { class: "eyebrow" }, "Panel docente"), h("h1", { html: 'Panel <span class="serif">docente</span>' }),
       h("div", { class: "grid g2" },
-        h("div", { class: "card" }, h("h3", {}, "Conexión"), h("p", {}, scormInfo), h("p", { class: "muted" }, "Puntaje máximo: " + maxPoints() + " puntos. Nota de aprobación: " + CFG.notaAprobacion + " % (" + Math.ceil(maxPoints() * CFG.notaAprobacion / 100) + " puntos)."), h("p", { class: "muted" }, "El progreso de cada estudiante se ve en el LMS (calificación y estado). Aquí solo se ve el de este equipo.")),
-        h("div", { class: "card" }, h("h3", {}, "Calibrar videos"), h("p", {}, "El modo docente muestra el segundo actual encima de cada video para ubicar las pausas."),
-          h("button", { class: "btn " + (tm ? "btn-lime" : "btn-dark"), type: "button", onclick: function () { lsSet("hc10-teacher", tm ? "0" : "1"); route(); } }, tm ? "Modo docente: activado (desactivar)" : "Activar modo docente"),
-          h("p", { class: "muted", style: { fontSize: ".8rem", marginTop: "10px" } }, "También funciona agregando ?teacher=1 a la dirección. Escribe los segundos en config.js → videos → pausas."))),
+        h("div", { class: "card" }, h("h3", {}, "Conexión"), h("p", {}, scormInfo), h("p", { class: "muted" }, "Puntaje máximo: " + maxPoints() + " puntos. Nota de aprobación: " + CFG.notaAprobacion + " % (" + Math.ceil(maxPoints() * CFG.notaAprobacion / 100) + " puntos)."), h("p", { class: "muted" }, "Aquí solo se ve el avance de este equipo.")),
+        h("div", { class: "card" }, h("h3", {}, "Cómo ver el avance del curso"), h("p", {}, "Publicado en GitHub Pages y enlazado desde Noobe, cada estudiante guarda su avance en su propio navegador."), h("p", { class: "muted" }, "Pide que te muestren la pestaña Premios (puntos e insignias) o su tarea del cuaderno. Las preguntas de las fotos están en data.js → observa."))),
       h("h2", { class: "section-title" }, "Progreso en este equipo"),
       h("div", { class: "card table-scroll" }, prog, h("p", { class: "muted", style: { marginTop: "10px" } }, "Total: " + points() + " puntos · premios reclamados: " + (S.c.length ? S.c.join(", ") : "ninguno")),
         h("button", { class: "btn btn-sm", type: "button", onclick: function (e) {
@@ -616,7 +529,7 @@
       h("h2", { class: "section-title" }, "Antes de publicar, verificar"),
       h("div", { class: "card" }, h("ul", { class: "status-list" },
         h("li", {}, "Licencias y autores de las 31 fotos (se leyeron de Commons el 26-nov-2026). ", h("a", { href: "#/creditos" }, "Ver créditos")),
-        h("li", {}, "Ver los 7 videos con imagen (las preguntas y pausas ya se ubicaron con su transcripción)."),
+        h("li", {}, "Revisar las 21 preguntas de «Observa y responde» (3 por estación, en data.js)."),
         h("li", {}, "Cifras de las estaciones 4 a 7 (fechas, 2.300 transistores del 4004, 30 minutos de batería del DynaTAC, operaciones por segundo de un celular)."),
         h("li", {}, "Premios reales y clave del panel."),
         h("li", {}, "Que la plataforma del colegio acepte SCORM 1.2 (Google Classroom no lo acepta: ahí se comparte el enlace del sitio)."))));
@@ -626,12 +539,9 @@
     var rows = [];
     ST.forEach(function (s) { s.fotos.forEach(function (p) { var m = F[p.f] || {}; rows.push(h("tr", {}, h("td", { class: "num" }, s.n), h("td", {}, p.c), h("td", {}, m.autor || "Por verificar"), h("td", {}, m.licenciaUrl ? h("a", { href: m.licenciaUrl, target: "_blank", rel: "noopener" }, m.licencia) : (m.licencia || "Por verificar")), h("td", {}, h("a", { href: m.pagina || commonsUrl(p.f), target: "_blank", rel: "noopener" }, "Archivo en Commons")))); }); });
     return h("section", { class: "view" },
-      h("p", { class: "eyebrow" }, "Créditos"), h("h1", { html: 'Fotos y <span class="serif">videos</span>' }),
+      h("p", { class: "eyebrow" }, "Créditos"), h("h1", { html: 'Fotos de la <span class="serif">época</span>' }),
       h("p", { class: "lead" }, "Fotos de Wikimedia Commons. El autor y la licencia se tomaron de la ficha de cada archivo; la profe debe revisarlos antes de publicar. Las fotos se reducen de tamaño para que carguen rápido."),
       h("div", { class: "card table-scroll" }, h("table", {}, h("thead", {}, h("tr", {}, ["Est.", "Foto", "Autor", "Licencia", "Fuente"].map(function (x) { return h("th", {}, x); }))), h("tbody", {}, rows))),
-      h("h2", { class: "section-title" }, "Videos"),
-      h("div", { class: "card table-scroll" }, h("table", {}, h("thead", {}, h("tr", {}, ["Est.", "Video", "Canal", "Enlace"].map(function (x) { return h("th", {}, x); }))),
-        h("tbody", {}, ST.map(function (s) { var id = (CFG.videos[s.n] || {}).id; return h("tr", {}, h("td", { class: "num" }, s.n), h("td", {}, s.video.titulo), h("td", {}, s.video.canal), h("td", {}, h("a", { href: "https://www.youtube.com/watch?v=" + id, target: "_blank", rel: "noopener" }, "YouTube"))); })))),
       h("p", { class: "muted", style: { marginTop: "14px" } }, "Mascota: Honti, el perro de SER School."));
   }
 
@@ -644,13 +554,11 @@
 
   /* ---------- Rutas ---------- */
   function route() {
-    stopPlayer();
     var parts = (location.hash.replace(/^#\/?/, "") || "inicio").split("/");
     var tab = parts[0], view;
     switch (tab) {
       case "ruta": view = vRuta(); break;
       case "estacion": view = vEstacion(parseInt(parts[1], 10) || 1, parts[2]); tab = "ruta"; break;
-      case "videos": view = vVideos(); break;
       case "galeria": view = vGaleria(); break;
       case "quiz": view = vQuiz(); break;
       case "premios": view = vPremios(); break;
@@ -660,7 +568,7 @@
     }
     var main = $("#main"); main.innerHTML = ""; main.appendChild(view);
     paintNav(tab); paintPoints();
-    if (parts[2] !== "video") window.scrollTo(0, 0);
+    if (parts[2] !== "observa") window.scrollTo(0, 0);
     var h1 = main.querySelector("h1"); if (h1) { h1.setAttribute("tabindex", "-1"); h1.focus({ preventScroll: true }); }
     document.title = (h1 ? h1.textContent + " · " : "") + "Historia del computador · 10° · SER School";
   }
